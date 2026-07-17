@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Z-Offset Simulátor – Printni.To</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .zoffset-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .zoffset-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .zoffset-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #3eaf7c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .zoffset-header .badge {
+            background: rgba(62, 175, 124, 0.15);
+            color: #3eaf7c;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(62, 175, 124, 0.2);
+        }
+        .simulator-card {
+            background: linear-gradient(145deg, #141416 0%, #0d0d0f 100%);
+            border: 1px solid #2a2a2e;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .simulator-card::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(62, 175, 124, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .screen-area {
+            position: relative;
+            background: #0a0a0c;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #2a2a2e;
+        }
+        .sim-svg {
+            width: 100%;
+            display: block;
+            height: auto;
+        }
+        .status-overlay {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        .control-box {
+            margin-top: 24px;
+            background: #0a0a0c;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 24px 28px;
+        }
+        .ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding: 0 4px;
+        }
+        .tick-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .tick-label.danger { color: #ff4a4a; }
+        .tick-label.warning { color: #ffaa00; }
+        .tick-label.success { color: #2ecc71; }
+        .slider-wrapper {
+            position: relative;
+            padding: 8px 0;
+        }
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #ff4a4a 0%, #ffaa00 30%, #2ecc71 50%, #ffaa00 70%, #ff4a4a 100%);
+            outline: none;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff, #d0d0d0);
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(62, 175, 124, 0.15);
+            transition: all 0.2s ease;
+            border: 2px solid #3eaf7c;
+        }
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px rgba(62, 175, 124, 0.3), 0 0 0 6px rgba(62, 175, 124, 0.1);
+        }
+        .slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 2px solid #3eaf7c;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a2e;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .value-display .label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        .value-display .value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Segoe UI', monospace;
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease;
+        }
+        .value-display .value-unit {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+        }
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .preset-btn {
+            background: #1a1a1e;
+            border: 1px solid #2a2a2e;
+            border-radius: 8px;
+            padding: 6px 14px;
+            color: #888;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .preset-btn:hover {
+            border-color: #3eaf7c;
+            color: #fff;
+            background: rgba(62, 175, 124, 0.08);
+        }
+        .info-panel {
+            margin-top: 20px;
+            border-radius: 16px;
+            padding: 24px 28px;
+            border: 1px solid #2a2a2e;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: #0a0a0c;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.05;
+            background: radial-gradient(circle at 0% 0%, var(--panel-color, #3eaf7c), transparent 70%);
+            pointer-events: none;
+        }
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .info-icon {
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            flex-shrink: 0;
+        }
+        .info-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .info-title span {
+            display: block;
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 2px;
+        }
+        .info-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #b0b0b0;
+            margin: 0 0 16px 0;
+            position: relative;
+        }
+        .action-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            border-left: 4px solid var(--panel-color, #3eaf7c);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            position: relative;
+        }
+        .action-box .action-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .action-box .action-text {
+            color: #d0d0d0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .action-box .action-text strong {
+            color: var(--panel-color, #3eaf7c);
+        }
+        @media (max-width: 768px) {
+            .zoffset-header h2 { font-size: 1.5rem; }
+            .simulator-card { padding: 16px; border-radius: 16px; }
+            .control-box { padding: 16px 18px; }
+            .value-display .value { font-size: 1.5rem; }
+            .info-panel { padding: 18px 20px; }
+            .info-icon { width: 40px; height: 40px; font-size: 1.5rem; }
+            .ticks { flex-direction: column; align-items: center; gap: 2px; }
+            .tick-label { font-size: 0.6rem; }
+        }
+        @media (max-width: 480px) {
+            .zoffset-header { flex-direction: column; align-items: flex-start; }
+            .simulator-card { padding: 12px; }
+            .value-display { flex-direction: column; align-items: center; }
+            .presets { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html" class="active">Nástroje</a>
+                <a href="clanky.html">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="zoffset-container">
+
+                <div class="zoffset-header">
+                    <h2>🔧 Z-Offset Simulátor</h2>
+                    <span class="badge">⚡ Interaktivní 3D simulace</span>
+                </div>
+
+                <div class="simulator-card" id="app">
+
+                    <div class="screen-area">
+                        <svg class="sim-svg" viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="500" height="260" fill="#0a0a0c" rx="8" />
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a1a1e" stroke-width="0.5" />
+                            </pattern>
+                            <rect width="500" height="260" fill="url(#grid)" opacity="0.5" />
+                            <rect x="30" y="210" width="440" height="14" fill="#cca43b" rx="3" />
+                            <rect x="30" y="224" width="440" height="18" fill="#1a1a1e" rx="2" />
+                            <text x="250" y="237" fill="#666" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">PEI PLÁT</text>
+                            <line x1="30" y1="200" x2="470" y2="200" stroke="#2ecc71" stroke-width="1" stroke-dasharray="6,6" opacity="0.2" />
+                            <path :d="filamentPath" :fill="filamentColor" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" />
+                            <g :style="nozzleStyle">
+                                <rect x="195" y="30" width="110" height="20" fill="#2a2a2e" rx="4" />
+                                <rect x="205" y="20" width="90" height="10" fill="#1a1a1e" rx="3" />
+                                <rect x="210" y="50" width="80" height="45" fill="#9e9e9e" rx="3" />
+                                <rect x="220" y="50" width="60" height="45" fill="#888" rx="2" opacity="0.3" />
+                                <rect x="215" y="60" width="70" height="6" fill="#e74c3c" rx="2" opacity="0.6" />
+                                <rect x="215" y="70" width="70" height="6" fill="#e74c3c" rx="2" opacity="0.4" />
+                                <path d="M220,95 L280,95 L265,120 L235,120 Z" fill="#d4a843" />
+                                <path d="M225,95 L275,95 L262,118 L238,118 Z" fill="#cca43b" />
+                                <rect x="249" y="95" width="2" height="23" fill="#0a0a0c" opacity="0.3" />
+                                <circle cx="250" cy="118" r="3" fill="#3eaf7c" opacity="0.6">
+                                    <animate attributeName="r" values="2;4;2" dur="0.8s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0.4;0.8;0.4" dur="0.8s" repeatCount="indefinite" />
+                                </circle>
+                            </g>
+                        </svg>
+                        <div class="status-overlay">
+                            <span class="status-dot" :style="{ background: currentStatus.color }"></span>
+                            {{ currentStatus.label }}
+                        </div>
+                    </div>
+
+                    <div class="control-box">
+                        <div class="ticks">
+                            <span class="tick-label danger">⎯⎯⎯ Příliš nízko</span>
+                            <span class="tick-label success">✦ Perfektní</span>
+                            <span class="tick-label danger">Příliš vysoko ⎯⎯⎯</span>
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" min="-1.50" max="1.50" step="0.01" v-model.number="zOffset" class="slider" />
+                        </div>
+                        <div class="value-display">
+                            <span class="label">🎯 Z-Offset</span>
+                            <span>
+                                <span class="value" :style="{ color: currentStatus.color }">{{ formattedOffset }}</span>
+                                <span class="value-unit">mm</span>
+                            </span>
+                        </div>
+                        <div class="presets">
+                            <button class="preset-btn" @click="setPreset(-0.8)">🔴 Kriticky</button>
+                            <button class="preset-btn" @click="setPreset(-0.4)">🟠 Nízko</button>
+                            <button class="preset-btn" @click="setPreset(0.0)">🟢 Perfektní</button>
+                            <button class="preset-btn" @click="setPreset(0.4)">🟡 Vysoko</button>
+                            <button class="preset-btn" @click="setPreset(1.0)">🔴 Příliš</button>
+                        </div>
+                    </div>
+
+                    <div class="info-panel" :style="{ '--panel-color': currentStatus.color }">
+                        <div class="info-header">
+                            <div class="info-icon">{{ currentStatus.icon }}</div>
+                            <div>
+                                <div class="info-title">
+                                    {{ currentStatus.title }}
+                                    <span>{{ currentStatus.subtitle }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="info-text">{{ currentStatus.text }}</p>
+                        <div class="action-box">
+                            <span class="action-icon">💡</span>
+                            <div class="action-text">
+                                <strong>Doporučená akce:</strong> {{ currentStatus.action }}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+  </footer>
