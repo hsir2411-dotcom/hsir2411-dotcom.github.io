@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Z-Offset Simulátor – Printni.To</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        /* =============================================
+           ULTIMÁTNÍ Z-OFFSET SIMULÁTOR
+           Inspirováno: Prusa, Bambu Lab, Printables
+           ============================================= */
+
+        /* ----- HLAVNÍ KONTEJNER ----- */
+        .zoffset-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* ----- HLAVIČKA ----- */
+        .zoffset-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .zoffset-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #3eaf7c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .zoffset-header .badge {
+            background: rgba(62, 175, 124, 0.15);
+            color: #3eaf7c;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(62, 175, 124, 0.2);
+        }
+
+        /* ----- SIMULÁTOR KARTA ----- */
+        .simulator-card {
+            background: linear-gradient(145deg, #141416 0%, #0d0d0f 100%);
+            border: 1px solid #2a2a2e;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glow efekt */
+        .simulator-card::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(62, 175, 124, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ----- OBRAZOVKA (SVG) ----- */
+        .screen-area {
+            position: relative;
+            background: #0a0a0c;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #2a2a2e;
+        }
+
+        .sim-svg {
+            width: 100%;
+            display: block;
+            height: auto;
+        }
+
+        /* Status overlay */
+        .status-overlay {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Mikroskopická kontrolka */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* ----- OVLÁDÁNÍ ----- */
+        .control-box {
+            margin-top: 24px;
+            background: #0a0a0c;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 24px 28px;
+        }
+
+        /* Značky pod sliderem */
+        .ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding: 0 4px;
+        }
+
+        .tick-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .tick-label.danger { color: #ff4a4a; }
+        .tick-label.warning { color: #ffaa00; }
+        .tick-label.success { color: #2ecc71; }
+
+        /* Posuvník */
+        .slider-wrapper {
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #ff4a4a 0%, #ffaa00 30%, #2ecc71 50%, #ffaa00 70%, #ff4a4a 100%);
+            outline: none;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff, #d0d0d0);
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(62, 175, 124, 0.15);
+            transition: all 0.2s ease;
+            border: 2px solid #3eaf7c;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px rgba(62, 175, 124, 0.3), 0 0 0 6px rgba(62, 175, 124, 0.1);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 2px solid #3eaf7c;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Hodnota */
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a2e;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .value-display .label {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .value-display .value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Inter', monospace;
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease;
+        }
+
+        .value-display .value-unit {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        /* Rychlé předvolby */
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .preset-btn {
+            background: #1a1a1e;
+            border: 1px solid #2a2a2e;
+            border-radius: 8px;
+            padding: 6px 14px;
+            color: #888;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .preset-btn:hover {
+            border-color: #3eaf7c;
+            color: #fff;
+            background: rgba(62, 175, 124, 0.08);
+        }
+
+        .preset-btn.active {
+            border-color: #3eaf7c;
+            color: #3eaf7c;
+            background: rgba(62, 175, 124, 0.12);
+        }
+
+        /* ----- INFORMAČNÍ PANEL ----- */
+        .info-panel {
+            margin-top: 20px;
+            border-radius: 16px;
+            padding: 24px 28px;
+            border: 1px solid #2a2a2e;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: #0a0a0c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.05;
+            background: radial-gradient(circle at 0% 0%, var(--panel-color, #3eaf7c), transparent 70%);
+            pointer-events: none;
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .info-icon {
+            font-size: 2rem;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            flex-shrink: 0;
+        }
+
+        .info-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .info-title span {
+            display: block;
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .info-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #b0b0b0;
+            margin: 0 0 16px 0;
+            position: relative;
+        }
+
+        .action-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            border-left: 4px solid var(--panel-color, #3eaf7c);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            position: relative;
+        }
+
+        .action-box .action-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .action-box .action-text {
+            color: #d0d0d0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .action-box .action-text strong {
+            color: var(--panel-color, #3eaf7c);
+        }
+
+        /* ----- ZNAČKA KVALITY ----- */
+        .quality-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 768px) {
+            .zoffset-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .simulator-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            .control-box {
+                padding: 16px 18px;
+            }
+
+            .value-display .value {
+                font-size: 1.5rem;
+            }
+
+            .info-panel {
+                padding: 18px 20px;
+            }
+
+            .info-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+
+            .ticks {
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+            }
+
+            .tick-label {
+                font-size: 0.6rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .zoffset-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .simulator-card {
+                padding: 12px;
+            }
+
+            .value-display {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .presets {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HLAVIČKA (stejná jako na ostatních stránkách) ===== -->
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html" class="active">Nástroje</a>
+                <a href="clanky.html">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===== HLAVNÍ OBSAH ===== -->
+    <section class="section">
+        <div class="container">
+            <div class="zoffset-container">
+
+                <!-- HLAVIČKA -->
+                <div class="zoffset-header">
+                    <h2>🔧 Z-Offset Simulátor</h2>
+                    <span class="badge">⚡ Interaktivní 3D simulace</span>
+                </div>
+
+                <!-- SIMULÁTOR -->
+                <div class="simulator-card">
+
+                    <!-- OBRAZOVKA -->
+                    <div class="screen-area">
+                        <svg class="sim-svg" viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg" id="simSvg">
+                            <!-- Pozadí -->
+                            <rect width="500" height="260" fill="#0a0a0c" rx="8" />
+
+                            <!-- Mřížka -->
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a1a1e" stroke-width="0.5" />
+                            </pattern>
+                            <rect width="500" height="260" fill="url(#grid)" opacity="0.5" />
+
+                            <!-- TISKOVÁ PODLOŽKA -->
+                            <rect x="30" y="210" width="440" height="14" fill="#cca43b" rx="3" />
+                            <rect x="30" y="224" width="440" height="18" fill="#1a1a1e" rx="2" />
+                            <text x="250" y="237" fill="#666" font-size="10" font-weight="600" letter-spacing="1" text-anchor="middle">PEI PLÁT</text>
+
+                            <!-- PERFEKTNÍ VÝŠKOVÁ LINKA -->
+                            <line x1="30" y1="200" x2="470" y2="200" stroke="#2ecc71" stroke-width="1" stroke-dasharray="6,6" opacity="0.2" />
+
+                            <!-- DYNAMICKÁ VRSTVA FILAMENTU -->
+                            <path id="filamentLayer" :d="filamentPath" :fill="filamentColor" stroke="rgba(255,255,255,0.1)" stroke-width="0.5" />
+
+                            <!-- TRYSKA -->
+                            <g id="nozzleGroup" :style="nozzleStyle">
+                                <!-- Chladič -->
+                                <rect x="195" y="30" width="110" height="20" fill="#2a2a2e" rx="4" />
+                                <rect x="205" y="20" width="90" height="10" fill="#1a1a1e" rx="3" />
+                                <!-- Tělo trysky -->
+                                <rect x="210" y="50" width="80" height="45" fill="#9e9e9e" rx="3" />
+                                <rect x="220" y="50" width="60" height="45" fill="#888" rx="2" opacity="0.3" />
+                                <!-- Topné těleso -->
+                                <rect x="215" y="60" width="70" height="6" fill="#e74c3c" rx="2" opacity="0.6" />
+                                <rect x="215" y="70" width="70" height="6" fill="#e74c3c" rx="2" opacity="0.4" />
+                                <!-- Mosazná špička -->
+                                <path d="M220,95 L280,95 L265,120 L235,120 Z" fill="#d4a843" />
+                                <path d="M225,95 L275,95 L262,118 L238,118 Z" fill="#cca43b" />
+                                <!-- Otvor trysky -->
+                                <rect x="249" y="95" width="2" height="23" fill="#0a0a0c" opacity="0.3" />
+                                <!-- Kapka plastu -->
+                                <circle cx="250" cy="118" r="3" fill="#3eaf7c" opacity="0.6">
+                                    <animate attributeName="r" values="2;4;2" dur="0.8s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0.4;0.8;0.4" dur="0.8s" repeatCount="indefinite" />
+                                </circle>
+                            </g>
+
+                            <!-- MĚŘÍTKO (vzdálenost) -->
+                            <g id="measurement" opacity="0.3">
+                                <line x1="30" y1="200" x2="30" y2="210" stroke="#888" stroke-width="1" />
+                                <line x1="470" y1="200" x2="470" y2="210" stroke="#888" stroke-width="1" />
+                                <text x="250" y="192" fill="#666" font-size="8" text-anchor="middle">⬇ 0.00 mm ⬇</text>
+                            </g>
+                        </svg>
+
+                        <!-- Status overlay -->
+                        <div class="status-overlay">
+                            <span class="status-dot" :style="{ background: currentStatus.color }"></span>
+                            {{ currentStatus.label }}
+                        </div>
+                    </div>
+
+                    <!-- OVLÁDÁNÍ -->
+                    <div class="control-box">
+                        <div class="ticks">
+                            <span class="tick-label danger">⎯⎯⎯ Příliš nízko</span>
+                            <span class="tick-label success">✦ Perfektní</span>
+                            <span class="tick-label danger">Příliš vysoko ⎯⎯⎯</span>
+                        </div>
+
+                        <div class="slider-wrapper">
+                            <input
+                                type="range"
+                                min="-1.50"
+                                max="1.50"
+                                step="0.01"
+                                v-model.number="zOffset"
+                                class="slider"
+                                id="zSlider"
+                            />
+                        </div>
+
+                        <div class="value-display">
+                            <span class="label">🎯 Z-Offset</span>
+                            <span>
+                                <span class="value" :style="{ color: currentStatus.color }">{{ formattedOffset }}</span>
+                                <span class="value-unit">mm</span>
+                            </span>
+                        </div>
+
+                        <!-- Rychlé předvolby -->
+                        <div class="presets">
+                            <button class="preset-btn" @click="setPreset(-0.8)">🔴 Kriticky nízko</button>
+                            <button class="preset-btn" @click="setPreset(-0.4)">🟠 Nízko</button>
+                            <button class="preset-btn" @click="setPreset(0.0)">🟢 Perfektní</button>
+                            <button class="preset-btn" @click="setPreset(0.4)">🟡 Vysoko</button>
+                            <button class="preset-btn" @click="setPreset(1.0)">🔴 Příliš vysoko</button>
+                        </div>
+                    </div>
+
+                    <!-- INFORMAČNÍ PANEL -->
+                    <div class="info-panel" :style="{ '--panel-color': currentStatus.color }">
+                        <div class="info-header">
+                            <div class="info-icon">{{ currentStatus.icon }}</div>
+                            <div>
+                                <div class="info-title">
+                                    {{ currentStatus.title }}
+                                    <span>{{ currentStatus.subtitle }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="info-text">{{ currentStatus.text }}</p>
+                        <div class="action-box">
+                            <span class="action-icon">💡</span>
+                            <div class="action-text">
+                                <strong>Doporučená akce:</strong> {{ currentStatus.action }}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PATIČKA ===== -->
+    <footer>
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== VUE.JS ===== -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue
+
+        createApp({
+            setup() {
+                const zOffset = ref(0.0)
+
+                const formattedOffset = computed(() => {
+                    return zOffset.value > 0 ? `+${zOffset.value.toFixed(2)}` : zOffset.value.toFixed(2)
+                })
+
+                // ===== FYZIKA POHYBU =====
+                const nozzleYOffset = computed(() => {
+                    // Základní pozice trysky: Y = 120 (špička)
+                    // Podložka: Y = 210
+                    // Perfektní mezera: 8px
+                    const heightAboveBed = Math.max(0, (zOffset.value * 30) + 8)
+                    const targetTipY = 210 - heightAboveBed
+                    return targetTipY - 120
+                })
+
+                const nozzleStyle = computed(() => ({
+                    transform: `translateY(${nozzleYOffset.value}px)`,
+                    transition: 'transform 0.1s cubic-bezier(0.16, 1, 0.3, 1)'
+                }))
+
+                // ===== TVAR FILAMENTU =====
+                const filamentPath = computed(() => {
+                    const z = zOffset.value
+
+                    if (z >= 0.8) {
+                        return "M200,210 C200,170 300,170 300,210 Z"
+                    } else if (z >= 0.2) {
+                        return "M180,210 C180,185 320,185 320,210 Z"
+                    } else if (z >= -0.2) {
+                        return `M160,210 L160,202 C160,202 165,200 175,200 L325,200 C335,200 340,202 340,202 L340,210 Z`
+                    } else if (z >= -0.7) {
+                        return "M145,210 L145,204 C147,200 155,197 165,199 L210,208 C220,210 280,210 290,208 L335,199 C345,197 353,200 355,204 L355,210 Z"
+                    } else {
+                        return "M140,210 L140,208 C142,206 148,204 155,205 L190,209 L310,209 L345,205 C352,204 358,206 360,208 L360,210 Z"
+                    }
+                })
+
+                const filamentColor = computed(() => {
+                    const z = zOffset.value
+                    if (z >= 0.2) return '#3498db'
+                    if (z >= -0.2) return '#2ecc71'
+                    if (z >= -0.7) return '#e67e22'
+                    return '#e74c3c'
+                })
+
+                // ===== STAVY =====
+                const currentStatus = computed(() => {
+                    const z = zOffset.value
+
+                    if (z >= 0.8) {
+                        return {
+                            label: 'Příliš vysoko',
+                            color: '#ff4a4a',
+                            icon: '⭕',
+                            title: 'Špagety – žádná přilnavost',
+                            subtitle: 'Tryska je příliš daleko od podložky',
+                            text: 'Filament padá na podložku jako kulatý provázek. Nemá žádnou přilnavost a tisk se okamžitě odlepí. Vznikají mezery mezi řádkami.',
+                            action: 'Sniž Z-offset (jezdec doleva), dokud se plast nezačne jemně rozplácávat.'
+                        }
+                    }
+
+                    if (z >= 0.2) {
+                        return {
+                            label: 'Mírně vysoko',
+                            color: '#ffaa00',
+                            icon: '⚠️',
+                            title: 'Slabá adheze',
+                            subtitle: 'Vlákno není dostatečně zploštělé',
+                            text: 'Filament se na desku pokládá jako oblý váleček. Mezi řádkami vznikají mezery a povrch není souvislý.',
+                            action: 'Sniž Z-offset o 0.05–0.10 mm, aby se plast lépe rozprostřel.'
+                        }
+                    }
+
+                    if (z >= -0.2) {
+                        return {
+                            label: '✅ Perfektní',
+                            color: '#2ecc71',
+                            icon: '🏆',
+                            title: 'Ideální Z-Offset!',
+                            subtitle: 'První vrstva jako od profesionála',
+                            text: 'Plast je přesně zploštělý – ne příliš, ne málo. Řádky do sebe krásně zapadají, povrch je hladký a model perfektně drží.',
+                            action: '🎉 Ulož toto nastavení do tiskárny a pusť se do tisku!'
+                        }
+                    }
+
+                    if (z >= -0.7) {
+                        return {
+                            label: 'Příliš nízko',
+                            color: '#e67e22',
+                            icon: '⚠️',
+                            title: 'Drsný povrch – přejetá vrstva',
+                            subtitle: 'Tryska dře do plastu',
+                            text: 'Tryska tlačí příliš silně do podložky. Přebytečný filament vytéká po stranách nahoru a vytváří drsné hrany (efekt "lavoru").',
+                            action: 'Zvedni Z-offset nahoru (jezdec doprava), dokud povrch nezmizí.'
+                        }
+                    }
+
+                    return {
+                        label: '⚠️ KRITICKÉ!',
+                        color: '#e74c3c',
+                        icon: '🛑',
+                        title: 'Tryska naráží do podložky!',
+                        subtitle: 'Hrozí poškození plátu a trysky',
+                        text: 'Tryska je přímo na podložce. Plast nemá kudy vytékat, vytváří se obrovský tlak a hrozí ucpání nebo poškrábání PEI plátu.',
+                        action: '🚨 OKAMŽITĚ zvedni Z-offset! Tisk s tímto nastavením nespouštěj!'
+                    }
+                })
+
+                // ===== PŘEDVOLBY =====
+                const setPreset = (value) => {
+                    zOffset.value = value
+                    // Emitovat událost pro slider
+                    document.getElementById('zSlider').dispatchEvent(new Event('input'))
+                }
+
+                return {
+                    zOffset,
+                    formattedOffset,
+                    nozzleStyle,
+                    filamentPath,
+                    filamentColor,
+                    currentStatus,
+                    setPreset
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>
