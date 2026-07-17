@@ -5,8 +5,114 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Srovnávač tiskáren – Printni.To</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+        /* ===== DOPLŇKOVÉ STYLY PRO SROVNÁVAČ ===== */
+        .filters {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        .filters select, .filters input {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #2a2a2e;
+            background: #141416;
+            color: #e8e8e8;
+            font-size: 0.95rem;
+            min-width: 150px;
+        }
+        .filters select:focus, .filters input:focus {
+            outline: 2px solid #3eaf7c;
+            border-color: #3eaf7c;
+        }
+        .printer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .printer-card {
+            background: #141416;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .printer-card:hover {
+            transform: translateY(-4px);
+            border-color: #3eaf7c;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        .printer-card .brand {
+            color: #888;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .printer-card h3 {
+            color: #fff;
+            font-size: 1.3rem;
+            margin: 4px 0 8px;
+        }
+        .printer-card .price {
+            color: #3eaf7c;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .printer-card .specs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .printer-card .specs span {
+            background: #0d0d0f;
+            padding: 4px 12px;
+            border-radius: 12px;
+            border: 1px solid #2a2a2e;
+        }
+        .printer-card .tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .printer-card .tags span {
+            background: rgba(62, 175, 124, 0.12);
+            color: #3eaf7c;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .printer-card .btn-small {
+            display: inline-block;
+            background: #3eaf7c;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .printer-card .btn-small:hover {
+            background: #45c98a;
+        }
+        .no-results {
+            text-align: center;
+            color: #888;
+            padding: 40px 0;
+            font-size: 1.2rem;
+        }
+    </style>
 </head>
 <body>
+
+    <!-- ===== HLAVIČKA ===== -->
     <header>
         <div class="container">
             <div class="logo">🖨️ Printni.<span>To</span></div>
@@ -19,19 +125,41 @@
             </nav>
         </div>
     </header>
+
+    <!-- ===== HLAVNÍ OBSAH ===== -->
     <section class="section">
         <div class="container">
             <h2>🖨️ Srovnávač tiskáren</h2>
-            <p class="section-desc">Zde bude srovnávač tiskáren s filtrováním a porovnáváním.</p>
-            <div class="card-grid">
-                <div class="card">
-                    <div class="card-icon">🔍</div>
-                    <h3>Brzy přidáme</h3>
-                    <p>Pracujeme na databázi tiskáren.</p>
-                </div>
+            <p class="section-desc">Porovnej si parametry tiskáren od předních výrobců.</p>
+
+            <!-- ===== FILTRY ===== -->
+            <div class="filters">
+                <select id="filterBrand">
+                    <option value="">Všechny značky</option>
+                    <option value="Bambu Lab">Bambu Lab</option>
+                    <option value="Prusa">Prusa</option>
+                    <option value="Creality">Creality</option>
+                    <option value="Elegoo">Elegoo</option>
+                    <option value="Anycubic">Anycubic</option>
+                </select>
+                <select id="filterType">
+                    <option value="">Všechny typy</option>
+                    <option value="CoreXY">CoreXY</option>
+                    <option value="Bedslinger">Bedslinger</option>
+                </select>
+                <input type="number" id="filterPrice" placeholder="Max. cena (Kč)" />
+                <button onclick="applyFilters()" class="btn primary" style="padding:10px 24px;">🔍 Filtrovat</button>
+                <button onclick="resetFilters()" class="btn secondary" style="padding:10px 24px;">↺ Reset</button>
+            </div>
+
+            <!-- ===== VÝSLEDKY ===== -->
+            <div id="printerResults" class="printer-grid">
+                <!-- Tiskárny se načtou JavaScriptem -->
             </div>
         </div>
     </section>
+
+    <!-- ===== PATIČKA ===== -->
     <footer>
         <div class="container">
             <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
@@ -42,5 +170,184 @@
             </div>
         </div>
     </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== DATABÁZE TISKÁREN =====
+        const printers = [
+            // Bambu Lab
+            {
+                id: 'bambu-x1c',
+                brand: 'Bambu Lab',
+                model: 'X1 Carbon',
+                type: 'CoreXY',
+                price: 28999,
+                build: '256×256×256',
+                speed: '500 mm/s',
+                features: ['Uzavřená', 'AI detekce', 'Auto leveling'],
+                link: 'https://bambulab.com/cs/x1-carbon'
+            },
+            {
+                id: 'bambu-p1s',
+                brand: 'Bambu Lab',
+                model: 'P1S',
+                type: 'CoreXY',
+                price: 18999,
+                build: '256×256×256',
+                speed: '500 mm/s',
+                features: ['Uzavřená', 'Auto leveling'],
+                link: 'https://bambulab.com/cs/p1s'
+            },
+            {
+                id: 'bambu-a1',
+                brand: 'Bambu Lab',
+                model: 'A1',
+                type: 'Bedslinger',
+                price: 11999,
+                build: '256×256×256',
+                speed: '500 mm/s',
+                features: ['Auto leveling', 'Wi-Fi'],
+                link: 'https://bambulab.com/cs/a1'
+            },
+            // Prusa
+            {
+                id: 'prusa-mk4',
+                brand: 'Prusa',
+                model: 'MK4',
+                type: 'Bedslinger',
+                price: 19990,
+                build: '250×210×220',
+                speed: '200 mm/s',
+                features: ['Auto leveling', 'Open-source'],
+                link: 'https://www.prusa3d.com/cs/product/original-prusa-mk4-2/'
+            },
+            {
+                id: 'prusa-xl',
+                brand: 'Prusa',
+                model: 'XL',
+                type: 'CoreXY',
+                price: 49990,
+                build: '360×360×360',
+                speed: '300 mm/s',
+                features: ['Více extruderů', 'Auto leveling'],
+                link: 'https://www.prusa3d.com/cs/product/original-prusa-xl-2/'
+            },
+            // Creality
+            {
+                id: 'creality-k1',
+                brand: 'Creality',
+                model: 'K1',
+                type: 'CoreXY',
+                price: 15999,
+                build: '220×220×250',
+                speed: '600 mm/s',
+                features: ['Uzavřená', 'AI detekce'],
+                link: 'https://www.creality.com/cs/products/creality-k1'
+            },
+            {
+                id: 'creality-ender-3-v3',
+                brand: 'Creality',
+                model: 'Ender-3 V3',
+                type: 'Bedslinger',
+                price: 7999,
+                build: '220×220×250',
+                speed: '250 mm/s',
+                features: ['Auto leveling', 'Direct drive'],
+                link: 'https://www.creality.com/cs/products/ender-3-v3'
+            },
+            // Elegoo
+            {
+                id: 'elegoo-neptune-4',
+                brand: 'Elegoo',
+                model: 'Neptune 4',
+                type: 'Bedslinger',
+                price: 7999,
+                build: '225×225×265',
+                speed: '500 mm/s',
+                features: ['Auto leveling', 'Dotykový displej'],
+                link: 'https://www.elegoo.com/products/elegoo-neptune-4'
+            },
+            {
+                id: 'elegoo-neptune-4-pro',
+                brand: 'Elegoo',
+                model: 'Neptune 4 Pro',
+                type: 'Bedslinger',
+                price: 9999,
+                build: '235×235×265',
+                speed: '500 mm/s',
+                features: ['Auto leveling', 'Wi-Fi'],
+                link: 'https://www.elegoo.com/products/elegoo-neptune-4-pro'
+            },
+            // Anycubic
+            {
+                id: 'anycubic-kobra-2',
+                brand: 'Anycubic',
+                model: 'Kobra 2',
+                type: 'Bedslinger',
+                price: 6999,
+                build: '220×220×250',
+                speed: '250 mm/s',
+                features: ['Auto leveling', 'Dotykový displej'],
+                link: 'https://www.anycubic.com/products/kobra-2'
+            }
+        ];
+
+        // ===== FUNKCE PRO FILTROVÁNÍ =====
+        function applyFilters() {
+            const brandFilter = document.getElementById('filterBrand').value;
+            const typeFilter = document.getElementById('filterType').value;
+            const priceFilter = document.getElementById('filterPrice').value;
+
+            const filtered = printers.filter(p => {
+                let match = true;
+                if (brandFilter && p.brand !== brandFilter) match = false;
+                if (typeFilter && p.type !== typeFilter) match = false;
+                if (priceFilter && p.price > parseInt(priceFilter)) match = false;
+                return match;
+            });
+
+            renderPrinters(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterBrand').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterPrice').value = '';
+            renderPrinters(printers);
+        }
+
+        // ===== FUNKCE PRO VYKRESLENÍ =====
+        function renderPrinters(list) {
+            const container = document.getElementById('printerResults');
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="no-results">😕 Žádná tiskárna neodpovídá filtrům</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(p => `
+                <div class="printer-card">
+                    <div class="brand">${p.brand}</div>
+                    <h3>${p.model}</h3>
+                    <div class="price">${p.price.toLocaleString()} Kč</div>
+                    <div class="specs">
+                        <span>📐 ${p.build}</span>
+                        <span>⚡ ${p.speed}</span>
+                        <span>${p.type}</span>
+                    </div>
+                    <div class="tags">
+                        ${p.features.map(f => `<span>${f}</span>`).join('')}
+                    </div>
+                    <a href="${p.link}" target="_blank" class="btn-small">🔗 Oficiální stránka</a>
+                </div>
+            `).join('');
+        }
+
+        // ===== NAČTI TISKÁRNY PO NAČTENÍ STRÁNKY =====
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPrinters(printers);
+        });
+    </script>
+
 </body>
 </html>
