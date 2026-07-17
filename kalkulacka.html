@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulačka tisku – Printni.To</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .kalkulacka-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .kalkulacka-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .kalkulacka-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #3eaf7c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .kalkulacka-header .badge {
+            background: rgba(62, 175, 124, 0.15);
+            color: #3eaf7c;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(62, 175, 124, 0.2);
+        }
+        .calc-card {
+            background: linear-gradient(145deg, #141416 0%, #0d0d0f 100%);
+            border: 1px solid #2a2a2e;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .calc-group {
+            margin-bottom: 20px;
+        }
+        .calc-group label {
+            display: block;
+            color: #a0a0a0;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+        .calc-group input, .calc-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #2a2a2e;
+            background: #0a0a0c;
+            color: #e8e8e8;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .calc-group input:focus, .calc-group select:focus {
+            outline: none;
+            border-color: #3eaf7c;
+            box-shadow: 0 0 0 3px rgba(62, 175, 124, 0.15);
+        }
+        .calc-group .hint {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #2a2a2e;
+        }
+        .result-item {
+            background: #0a0a0c;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #2a2a2e;
+            transition: border-color 0.3s;
+        }
+        .result-item:hover {
+            border-color: #3eaf7c;
+        }
+        .result-item .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #3eaf7c;
+        }
+        .result-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .result-item .sub {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        .result-item.price .value { color: #ffaa00; }
+        .result-item.time .value { color: #3498db; }
+        .result-item.material .value { color: #e67e22; }
+        .result-item.profit .value { color: #2ecc71; }
+        .tip-box {
+            margin-top: 24px;
+            background: rgba(62, 175, 124, 0.06);
+            border: 1px solid rgba(62, 175, 124, 0.15);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .tip-box .tip-icon { font-size: 1.5rem; }
+        .tip-box .tip-text { color: #b0b0b0; font-size: 0.9rem; line-height: 1.5; }
+        .tip-box .tip-text strong { color: #3eaf7c; }
+        @media (max-width: 768px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            .results-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            .results-grid { grid-template-columns: 1fr; }
+            .calc-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html" class="active">Nástroje</a>
+                <a href="clanky.html">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="kalkulacka-container">
+
+                <div class="kalkulacka-header">
+                    <h2>🧮 Kalkulačka tisku</h2>
+                    <span class="badge">💰 Spočítej cenu a čas</span>
+                </div>
+
+                <div class="calc-card" id="app">
+
+                    <div class="calc-grid">
+                        <!-- Levý sloupec -->
+                        <div>
+                            <div class="calc-group">
+                                <label>⏱️ Doba tisku</label>
+                                <input type="number" v-model.number="time" step="0.5" min="0" />
+                                <div class="hint">V hodinách (např. 2.5 = 2 hodiny 30 minut)</div>
+                            </div>
+                            <div class="calc-group">
+                                <label>🧵 Spotřeba filamentu</label>
+                                <input type="number" v-model.number="filamentWeight" step="1" min="0" />
+                                <div class="hint">V gramech (např. 250 g)</div>
+                            </div>
+                            <div class="calc-group">
+                                <label>💰 Cena filamentu za 1 kg</label>
+                                <input type="number" v-model.number="filamentPrice" step="10" min="0" />
+                                <div class="hint">V Kč (např. 600 Kč)</div>
+                            </div>
+                        </div>
+
+                        <!-- Pravý sloupec -->
+                        <div>
+                            <div class="calc-group">
+                                <label>⚡ Příkon tiskárny</label>
+                                <select v-model="printerPower">
+                                    <option value="150">Malá tiskárna (150 W)</option>
+                                    <option value="250">Střední tiskárna (250 W)</option>
+                                    <option value="400">Velká tiskárna (400 W)</option>
+                                    <option value="1000">Vytápěná komora (1000 W)</option>
+                                    <option value="60">Mini tiskárna (60 W)</option>
+                                </select>
+                                <div class="hint">Průměrný příkon během tisku</div>
+                            </div>
+                            <div class="calc-group">
+                                <label>💡 Cena elektřiny za 1 kWh</label>
+                                <input type="number" v-model.number="electricityPrice" step="0.1" min="0" />
+                                <div class="hint">V Kč (např. 6.50 Kč)</div>
+                            </div>
+                            <div class="calc-group">
+                                <label>⏳ Tvá hodinová sazba</label>
+                                <input type="number" v-model.number="hourlyRate" step="10" min="0" />
+                                <div class="hint">V Kč/hod (např. 200 Kč)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Výsledky -->
+                    <div class="results-grid">
+                        <div class="result-item price">
+                            <div class="value">{{ materialCost }} Kč</div>
+                            <div class="label">Materiál</div>
+                            <div class="sub">{{ filamentWeight }} g × {{ filamentPrice }} Kč/kg</div>
+                        </div>
+                        <div class="result-item time">
+                            <div class="value">{{ electricityCost }} Kč</div>
+                            <div class="label">Energie</div>
+                            <div class="sub">{{ printerPower }} W × {{ time }} h</div>
+                        </div>
+                        <div class="result-item material">
+                            <div class="value">{{ laborCost }} Kč</div>
+                            <div class="label">Tvá práce</div>
+                            <div class="sub">{{ hourlyRate }} Kč/hod × {{ time }} h</div>
+                        </div>
+                        <div class="result-item profit">
+                            <div class="value">{{ totalCost }} Kč</div>
+                            <div class="label">Celková cena</div>
+                            <div class="sub">Doporučená prodejní cena</div>
+                        </div>
+                    </div>
+
+                    <!-- Tipy -->
+                    <div class="tip-box">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-text">
+                            <strong>Proč počítat cenu?</strong> Když víš přesné náklady, můžeš férově ohodnotit svůj čas a materiál. 
+                            Doporučená cena zahrnuje materiál, energii i tvoji práci.
+                            <span style="display:block;margin-top:6px;color:#888;font-size:0.85rem;">
+                                🔧 <strong>Tip:</strong> Pro začátek si nastav hodinovou sazbu alespoň 200 Kč/hod.
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+    </footer>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue
+
+        createApp({
+            setup() {
+                const time = ref(2.5)
+                const filamentWeight = ref(250)
+                const filamentPrice = ref(600)
+                const printerPower = ref(250)
+                const electricityPrice = ref(6.50)
+                const hourlyRate = ref(200)
+
+                // ===== VÝPOČTY =====
+                const materialCost = computed(() => {
+                    return ((filamentWeight.value / 1000) * filamentPrice.value).toFixed(0)
+                })
+
+                const electricityCost = computed(() => {
+                    const kwh = (printerPower.value / 1000) * time.value
+                    return (kwh * electricityPrice.value).toFixed(0)
+                })
+
+                const laborCost = computed(() => {
+                    return (time.value * hourlyRate.value).toFixed(0)
+                })
+
+                const totalCost = computed(() => {
+                    const total = parseFloat(materialCost.value) + 
+                                 parseFloat(electricityCost.value) + 
+                                 parseFloat(laborCost.value)
+                    return total.toFixed(0)
+                })
+
+                return {
+                    time,
+                    filamentWeight,
+                    filamentPrice,
+                    printerPower,
+                    electricityPrice,
+                    hourlyRate,
+                    materialCost,
+                    electricityCost,
+                    laborCost,
+                    totalCost
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>
