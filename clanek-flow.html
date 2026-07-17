@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jak kalibrovat flow – Printni.To</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .article-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #141416;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 40px;
+        }
+        .article-content h1 {
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .article-content .meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+        .article-content img {
+            width: 100%;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+        .article-content p {
+            color: #b0b0b0;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+        .article-content h2 {
+            color: #fff;
+            font-size: 1.4rem;
+            margin: 24px 0 12px;
+        }
+        .article-content ul, .article-content ol {
+            color: #b0b0b0;
+            padding-left: 24px;
+            line-height: 1.8;
+        }
+        .article-content .tip {
+            background: rgba(62, 175, 124, 0.1);
+            border-left: 4px solid #3eaf7c;
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+        }
+        .article-content .tip strong {
+            color: #3eaf7c;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html">Nástroje</a>
+                <a href="clanky.html" class="active">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <div class="article-content">
+                <span class="article-tag" style="display:inline-block;background:rgba(62,175,124,0.15);color:#3eaf7c;padding:2px 14px;border-radius:12px;font-size:0.75rem;font-weight:600;text-transform:uppercase;">Návod</span>
+                <h1>Jak správně kalibrovat flow (extrusion multiplier)</h1>
+                <div class="meta">📅 17. července 2026 • ⏱️ 5 minut čtení</div>
+
+                <!-- OBRÁZEK (můžeš nahradit vlastním) -->
+                <div style="background:#2a2a2e;border-radius:12px;padding:40px;text-align:center;margin:16px 0;">
+                    <span style="font-size:4rem;">🎯</span>
+                    <p style="color:#888;margin-top:8px;">Ilustrační obrázek – kalibrační kostka</p>
+                </div>
+
+                <p>Kalibrace průtoku (flow rate) je <strong>základní krok</strong> pro dosažení přesných rozměrů a kvalitních výtisků. Správně nastavený flow zajistí, že stěny tvého tisku budou mít přesně tu šířku, kterou jsi nastavil ve sliceru.</p>
+
+                <h2>📐 Co je flow kalibrace?</h2>
+                <p>Flow rate (nebo extrusion multiplier) určuje, kolik filamentu extruder vytlačí. Pokud je flow příliš vysoký, stěny jsou tlustší → přeextruze. Pokud je příliš nízký, stěny jsou tenčí → podextruze.</p>
+
+                <div class="tip">
+                    <strong>💡 Důležité:</strong> Každý filament se chová trochu jinak. Proto je dobré kalibrovat flow pro každý materiál zvlášť.
+                </div>
+
+                <h2>🛠️ Co budeš potřebovat</h2>
+                <ul>
+                    <li>📐 Digitální šupleru (přesnost alespoň 0.01 mm)</li>
+                    <li>🖨️ Testovací kostku (např. z PrusaSliceru)</li>
+                    <li>🧮 Náš <a href="flow-kalibrator.html" style="color:#3eaf7c;">Flow Kalibrátor</a></li>
+                </ul>
+
+                <h2>📝 Postup krok za krokem</h2>
+                <ol>
+                    <li><strong>Vytiskni testovací kostku</strong> – ideálně v režimu "vase mode" s 1 stěnou a bez vrchní/vnější vrstvy.</li>
+                    <li><strong>Změř šířku stěny</strong> šuplerou na 4 různých místech a spočítej průměr.</li>
+                    <li><strong>Zjisti nastavenou šířku stěny</strong> ve svém sliceru (extrusion width).</li>
+                    <li><strong>Zadej hodnoty do našeho <a href="flow-kalibrator.html" style="color:#3eaf7c;">Flow Kalibrátoru</a></strong> – dostaneš nový optimální flow.</li>
+                    <li><strong>Aktualizuj hodnotu</strong> v nastavení filamentu ve sliceru.</li>
+                    <li><strong>Vytiskni znovu</strong> a ověř, že stěna má správnou šířku.</li>
+                </ol>
+
+                <div class="tip">
+                    <strong>✅ Výsledek:</strong> Po kalibraci budeš mít perfektní rozměrovou přesnost. Tisk bude pevnější, detaily ostřejší a nebudeš mít problémy s lícováním dílů.
+                </div>
+
+                <h2>🎬 Video návod</h2>
+                <!-- VIDEO (YouTube embed) -->
+                <div style="background:#0d0d0f;border-radius:12px;padding:20px;text-align:center;border:1px solid #2a2a2e;">
+                    <span style="color:#888;">🎥 Sem vlož YouTube video</span>
+                    <p style="color:#666;font-size:0.85rem;">Např. <code>&lt;iframe src="https://www.youtube.com/embed/ID_VIDEA"&gt;&lt;/iframe&gt;</code></p>
+                </div>
+
+                <h2>📊 Shrnutí</h2>
+                <p>Kalibrace flow je jednoduchý, ale zásadní krok pro profesionální výsledky. S naším <a href="flow-kalibrator.html" style="color:#3eaf7c;">Flow Kalibrátorem</a> to zvládneš za pár minut.</p>
+
+                <div style="text-align:center;margin-top:32px;">
+                    <a href="flow-kalibrator.html" class="btn primary">🎛️ Otevřít Flow Kalibrátor</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
