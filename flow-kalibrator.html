@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flow Kalibrátor – Printni.To</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .calculator-box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #141416;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 32px;
+        }
+        .calc-group {
+            margin-bottom: 20px;
+        }
+        .calc-group label {
+            display: block;
+            color: #a0a0a0;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .calc-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #2a2a2e;
+            background: #0d0d0f;
+            color: #e8e8e8;
+            font-size: 1.1rem;
+        }
+        .calc-group input:focus {
+            outline: 2px solid #3eaf7c;
+            border-color: #3eaf7c;
+        }
+        .result-box {
+            background: #0d0d0f;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #3eaf7c;
+        }
+        .result-box .number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #3eaf7c;
+        }
+        .result-box .label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .result-box .sub {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        .status-badge.perfect { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+        .status-badge.high { background: rgba(255, 170, 0, 0.15); color: #ffaa00; }
+        .status-badge.low { background: rgba(52, 152, 219, 0.15); color: #3498db; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html" class="active">Nástroje</a>
+                <a href="clanky.html">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <h2>🎛️ Flow Kalibrátor</h2>
+            <p class="section-desc">Vylad' průtok filamentu na setiny milimetru.</p>
+
+            <div class="calculator-box">
+                <div class="calc-group">
+                    <label>Požadovaná šířka stěny (Slicer)</label>
+                    <input type="number" id="desiredWidth" value="0.45" step="0.01" />
+                </div>
+                <div class="calc-group">
+                    <label>Naměřená šířka stěny (šuplera)</label>
+                    <input type="number" id="measuredWidth" value="0.45" step="0.01" />
+                </div>
+                <div class="calc-group">
+                    <label>Aktuální Flow rate (%)</label>
+                    <input type="number" id="currentFlow" value="100" step="1" />
+                </div>
+
+                <button onclick="calculateFlow()" class="btn primary" style="width:100%;">🎯 Spočítat nový Flow</button>
+
+                <div id="flowResult" class="result-box" style="margin-top:20px; display:none;">
+                    <div class="number" id="newFlowValue">100.0</div>
+                    <div class="label">Nový optimální Flow (%)</div>
+                    <div id="statusBadge"></div>
+                    <div class="sub" id="multiplierInfo">Násobič: 1.000</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function calculateFlow() {
+            const desired = parseFloat(document.getElementById('desiredWidth').value);
+            const measured = parseFloat(document.getElementById('measuredWidth').value);
+            const current = parseFloat(document.getElementById('currentFlow').value);
+
+            if (!desired || !measured || !current) {
+                alert('Prosím vyplň všechny hodnoty.');
+                return;
+            }
+
+            const newFlow = (desired * current) / measured;
+            const multiplier = newFlow / 100;
+
+            document.getElementById('newFlowValue').textContent = newFlow.toFixed(1);
+            document.getElementById('multiplierInfo').textContent = `Násobič: ${multiplier.toFixed(3)} (pro Bambu/Orca)`;
+
+            // Status
+            const diff = measured / desired;
+            const badge = document.getElementById('statusBadge');
+            if (diff > 1.05) {
+                badge.className = 'status-badge high';
+                badge.textContent = '⚠️ Přeextruze – sniž Flow';
+            } else if (diff < 0.95) {
+                badge.className = 'status-badge low';
+                badge.textContent = '⚠️ Podextruze – zvyš Flow';
+            } else {
+                badge.className = 'status-badge perfect';
+                badge.textContent = '✅ Perfektní!';
+            }
+
+            document.getElementById('flowResult').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
