@@ -6,67 +6,333 @@
     <title>Flow Kalibrátor – Printni.To</title>
     <link rel="stylesheet" href="style.css" />
     <style>
-        .calculator-box {
-            max-width: 600px;
+        /* =============================================
+           FLOW KALIBRÁTOR – PROFESIONÁLNÍ VERZE
+           ============================================= */
+
+        .flow-container {
+            max-width: 1200px;
             margin: 0 auto;
-            background: #141416;
-            border: 1px solid #2a2a2e;
-            border-radius: 16px;
-            padding: 32px;
+            padding: 20px;
         }
-        .calc-group {
+
+        /* ----- HLAVIČKA ----- */
+        .flow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .flow-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #3eaf7c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .flow-header .badge {
+            background: rgba(62, 175, 124, 0.15);
+            color: #3eaf7c;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(62, 175, 124, 0.2);
+        }
+
+        /* ----- HLAVNÍ KARTA ----- */
+        .flow-card {
+            background: linear-gradient(145deg, #141416 0%, #0d0d0f 100%);
+            border: 1px solid #2a2a2e;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .flow-card::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(62, 175, 124, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ----- GRID ----- */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        /* ----- VSTUPY ----- */
+        .input-section {
+            background: #0a0a0c;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #2a2a2e;
+        }
+        .input-section .section-title {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-section .section-title .icon { font-size: 1.4rem; }
+
+        .input-group {
             margin-bottom: 20px;
         }
-        .calc-group label {
+        .input-group label {
             display: block;
             color: #a0a0a0;
             font-weight: 500;
+            font-size: 0.85rem;
             margin-bottom: 6px;
         }
-        .calc-group input {
+        .input-group .step {
+            display: inline-block;
+            background: rgba(62, 175, 124, 0.15);
+            color: #3eaf7c;
+            font-weight: 700;
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+        .input-group input[type="number"] {
             width: 100%;
-            padding: 12px 16px;
-            border-radius: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
             border: 1px solid #2a2a2e;
             background: #0d0d0f;
             color: #e8e8e8;
-            font-size: 1.1rem;
+            font-size: 1rem;
+            transition: border-color 0.3s;
         }
-        .calc-group input:focus {
-            outline: 2px solid #3eaf7c;
+        .input-group input[type="number"]:focus {
+            outline: none;
             border-color: #3eaf7c;
+            box-shadow: 0 0 0 3px rgba(62, 175, 124, 0.15);
         }
-        .result-box {
-            background: #0d0d0f;
-            border-radius: 12px;
+        .input-group .hint {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        .input-group .unit {
+            color: #666;
+            font-size: 0.8rem;
+            margin-left: 4px;
+        }
+
+        .preset-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .preset-btn {
+            background: #1a1a1e;
+            border: 1px solid #2a2a2e;
+            border-radius: 6px;
+            padding: 4px 12px;
+            color: #888;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .preset-btn:hover {
+            border-color: #3eaf7c;
+            color: #fff;
+        }
+
+        /* ----- VIZUALIZACE ----- */
+        .viz-section {
+            background: #0a0a0c;
+            border-radius: 16px;
             padding: 24px;
-            text-align: center;
-            border: 2px solid #3eaf7c;
+            border: 1px solid #2a2a2e;
         }
-        .result-box .number {
-            font-size: 3rem;
+        .viz-section .viz-title {
+            color: #aaa;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .viz-section .viz-title .fps {
+            color: #3eaf7c;
+            font-weight: 600;
+        }
+
+        .viz-svg {
+            width: 100%;
+            display: block;
+            height: auto;
+        }
+
+        /* ----- STATUS KARTA ----- */
+        .status-box {
+            margin-top: 16px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #2a2a2e;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.4s ease;
+        }
+        .status-box .status-icon { font-size: 2rem; }
+        .status-box .status-text { flex: 1; }
+        .status-box .status-text .title {
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+        }
+        .status-box .status-text .detail {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        /* ----- VÝSLEDKY ----- */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #2a2a2e;
+        }
+        .result-card {
+            background: #0a0a0c;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #2a2a2e;
+            transition: all 0.3s;
+        }
+        .result-card:hover { border-color: #3eaf7c; }
+        .result-card .value {
+            font-size: 1.8rem;
             font-weight: 800;
             color: #3eaf7c;
         }
-        .result-box .label {
+        .result-card .label {
+            font-size: 0.7rem;
             color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        .result-card .sub {
+            font-size: 0.65rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        .result-card.primary .value { color: #3eaf7c; }
+        .result-card.secondary .value { color: #3498db; }
+        .result-card.adjustment .value { color: #ffaa00; }
+        .result-card.adjustment.up .value { color: #ff6b6b; }
+        .result-card.adjustment.down .value { color: #3498db; }
+        .result-card.adjustment.ok .value { color: #2ecc71; }
+
+        /* ----- TIPY ----- */
+        .tips-section {
+            margin-top: 24px;
+            padding: 20px;
+            background: rgba(62, 175, 124, 0.04);
+            border: 1px solid rgba(62, 175, 124, 0.12);
+            border-radius: 12px;
+        }
+        .tips-section .tip-title {
+            color: #aaa;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .tips-section .tip-item {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            padding: 4px 0;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .tips-section .tip-item .tip-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+        /* ----- SLICER TABS (zjednodušené) ----- */
+        .slicer-tabs {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #2a2a2e;
+        }
+        .slicer-tabs .tab-header {
+            display: flex;
+            gap: 4px;
+            background: #0a0a0c;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .slicer-tabs .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #888;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .slicer-tabs .tab-btn:hover { color: #fff; }
+        .slicer-tabs .tab-btn.active {
+            background: #2a2a2e;
+            color: #fff;
+        }
+        .slicer-tabs .tab-content {
+            background: #0a0a0c;
+            border-radius: 10px;
+            padding: 16px 20px;
+            color: #b0b0b0;
+            line-height: 1.8;
             font-size: 0.9rem;
         }
-        .result-box .sub {
-            color: #666;
-            font-size: 0.85rem;
-            margin-top: 8px;
+        .slicer-tabs .tab-content strong { color: #fff; }
+        .slicer-tabs .tab-content .highlight { color: #3eaf7c; font-weight: 700; }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 1024px) {
+            .flow-grid { grid-template-columns: 1fr; }
+            .results-grid { grid-template-columns: 1fr 1fr; }
         }
-        .status-badge {
-            display: inline-block;
-            padding: 6px 20px;
-            border-radius: 20px;
-            font-weight: 600;
-            margin-top: 12px;
+        @media (max-width: 600px) {
+            .flow-card { padding: 16px; }
+            .results-grid { grid-template-columns: 1fr; }
+            .flow-header h2 { font-size: 1.5rem; }
+            .status-box { flex-direction: column; text-align: center; }
         }
-        .status-badge.perfect { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
-        .status-badge.high { background: rgba(255, 170, 0, 0.15); color: #ffaa00; }
-        .status-badge.low { background: rgba(52, 152, 219, 0.15); color: #3498db; }
     </style>
 </head>
 <body>
@@ -86,30 +352,175 @@
 
     <section class="section">
         <div class="container">
-            <h2>🎛️ Flow Kalibrátor</h2>
-            <p class="section-desc">Vylad' průtok filamentu na setiny milimetru.</p>
+            <div class="flow-container">
 
-            <div class="calculator-box">
-                <div class="calc-group">
-                    <label>Požadovaná šířka stěny (Slicer)</label>
-                    <input type="number" id="desiredWidth" value="0.45" step="0.01" />
-                </div>
-                <div class="calc-group">
-                    <label>Naměřená šířka stěny (šuplera)</label>
-                    <input type="number" id="measuredWidth" value="0.45" step="0.01" />
-                </div>
-                <div class="calc-group">
-                    <label>Aktuální Flow rate (%)</label>
-                    <input type="number" id="currentFlow" value="100" step="1" />
+                <div class="flow-header">
+                    <h2>🎛️ Flow Kalibrátor</h2>
+                    <span class="badge">⚡ Přesnost na 0.1 %</span>
                 </div>
 
-                <button onclick="calculateFlow()" class="btn primary" style="width:100%;">🎯 Spočítat nový Flow</button>
+                <div class="flow-card" id="app">
 
-                <div id="flowResult" class="result-box" style="margin-top:20px; display:none;">
-                    <div class="number" id="newFlowValue">100.0</div>
-                    <div class="label">Nový optimální Flow (%)</div>
-                    <div id="statusBadge"></div>
-                    <div class="sub" id="multiplierInfo">Násobič: 1.000</div>
+                    <div class="flow-grid">
+
+                        <!-- ===== LEVÝ SLOUPEC: VSTUPY ===== -->
+                        <div class="input-section">
+                            <div class="section-title">
+                                <span class="icon">📐</span> Vstupní parametry
+                            </div>
+
+                            <!-- Krok 1 -->
+                            <div class="input-group">
+                                <span class="step">01</span>
+                                <label>Požadovaná šířka stěny</label>
+                                <input type="number" step="0.01" v-model.number="desiredWidth" />
+                                <div class="hint">Hodnota z nastavení sliceru (Extrusion Width)</div>
+                                <div class="preset-row">
+                                    <button class="preset-btn" @click="desiredWidth=0.4">0.4 mm</button>
+                                    <button class="preset-btn" @click="desiredWidth=0.45">0.45 mm</button>
+                                    <button class="preset-btn" @click="desiredWidth=0.5">0.5 mm</button>
+                                    <button class="preset-btn" @click="desiredWidth=0.6">0.6 mm</button>
+                                </div>
+                            </div>
+
+                            <!-- Krok 2 -->
+                            <div class="input-group">
+                                <span class="step">02</span>
+                                <label>Naměřená tloušťka stěny</label>
+                                <input type="number" step="0.01" v-model.number="measuredWidth" />
+                                <div class="hint">📏 Změř šuplerou na 4 stranách a spočítej průměr</div>
+                                <div class="preset-row">
+                                    <button class="preset-btn" @click="measuredWidth=0.42">0.42 mm</button>
+                                    <button class="preset-btn" @click="measuredWidth=0.45">0.45 mm</button>
+                                    <button class="preset-btn" @click="measuredWidth=0.48">0.48 mm</button>
+                                </div>
+                            </div>
+
+                            <!-- Krok 3 -->
+                            <div class="input-group">
+                                <span class="step">03</span>
+                                <label>Aktuální Flow rate</label>
+                                <input type="number" step="1" v-model.number="currentFlow" />
+                                <div class="hint">Hodnota ze sliceru (obvykle 100 %)</div>
+                                <div class="preset-row">
+                                    <button class="preset-btn" @click="currentFlow=100">100 %</button>
+                                    <button class="preset-btn" @click="currentFlow=95">95 %</button>
+                                    <button class="preset-btn" @click="currentFlow=105">105 %</button>
+                                </div>
+                            </div>
+
+                            <!-- Akce -->
+                            <div style="display:flex;gap:10px;margin-top:16px;">
+                                <button @click="resetValues" style="flex:1;padding:10px;background:#1a1a1e;border:1px solid #2a2a2e;border-radius:8px;color:#888;cursor:pointer;">↺ Reset</button>
+                                <button @click="copyResult" style="flex:1;padding:10px;background:#3eaf7c;border:none;border-radius:8px;color:#fff;cursor:pointer;font-weight:600;">📋 Kopírovat</button>
+                            </div>
+                        </div>
+
+                        <!-- ===== PRAVÝ SLOUPEC: VIZUALIZACE ===== -->
+                        <div class="viz-section">
+                            <div class="viz-title">
+                                <span>🖨️ Live Preview</span>
+                                <span class="fps">● 60 FPS</span>
+                            </div>
+
+                            <svg class="viz-svg" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Podložka -->
+                                <rect x="50" y="180" width="400" height="8" fill="#2a2a2e" rx="2" />
+                                <rect x="50" y="188" width="400" height="4" fill="#1a1a1e" rx="1" />
+
+                                <!-- Vrstvy filamentu -->
+                                <g :style="wallAnimation">
+                                    <path :d="layerPath(145, 0.6)" :fill="wallColor" opacity="0.5" />
+                                    <path :d="layerPath(115, 0.8)" :fill="wallColor" opacity="0.75" />
+                                    <path :d="layerPath(85, 1)" :fill="wallColor" />
+                                </g>
+
+                                <!-- Tryska -->
+                                <g :transform="`translate(250, ${nozzleY})`">
+                                    <rect x="-18" y="-30" width="36" height="14" fill="#9e9e9e" rx="2" />
+                                    <path d="M-10,-16 L10,-16 L4,0 L-4,0 Z" fill="#d4a843" />
+                                    <circle cx="0" cy="-6" r="2.5" fill="#ff6b35" opacity="0.7">
+                                        <animate attributeName="opacity" values="0.4;0.9;0.4" dur="0.6s" repeatCount="indefinite" />
+                                    </circle>
+                                </g>
+
+                                <!-- Rozměrová čára -->
+                                <line :x1="250 - wallThicknessPx/2" y1="55" :x2="250 + wallThicknessPx/2" y2="55" :stroke="wallColor" stroke-width="1.5" stroke-dasharray="4,4" />
+                                <text :x="250" y="45" text-anchor="middle" fill="#888" font-size="10">{{ wallThicknessPx.toFixed(1) }}%</text>
+                            </svg>
+
+                            <!-- STATUS -->
+                            <div class="status-box" :style="{ borderColor: statusData.color }">
+                                <span class="status-icon">{{ statusIcon }}</span>
+                                <div class="status-text">
+                                    <div class="title">{{ statusData.text }}</div>
+                                    <div class="detail">{{ statusDetail }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Statistiky -->
+                            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                                <span style="background:#0a0a0c;padding:4px 14px;border-radius:12px;border:1px solid #2a2a2e;color:#888;font-size:0.75rem;">
+                                    🎯 Přesnost: {{ accuracyStatus }}
+                                </span>
+                                <span style="background:#0a0a0c;padding:4px 14px;border-radius:12px;border:1px solid #2a2a2e;color:#888;font-size:0.75rem;">
+                                    📊 Extrusion: {{ flowRatioDifference.toFixed(3) }}x
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== VÝSLEDKY ===== -->
+                    <div class="results-grid">
+                        <div class="result-card primary">
+                            <div class="value">{{ calculatedFlowPercent }} %</div>
+                            <div class="label">Optimální Flow</div>
+                            <div class="sub">Pro PrusaSlicer / Cura</div>
+                        </div>
+                        <div class="result-card secondary">
+                            <div class="value">{{ calculatedFlowRatio }}</div>
+                            <div class="label">Extrusion Multiplier</div>
+                            <div class="sub">Pro Bambu / Orca</div>
+                        </div>
+                        <div class="result-card adjustment" :class="adjustmentClass">
+                            <div class="value">{{ adjustmentText }}</div>
+                            <div class="label">Doporučená úprava</div>
+                            <div class="sub">Oproti původnímu nastavení</div>
+                        </div>
+                    </div>
+
+                    <!-- ===== TIPY ===== -->
+                    <div class="tips-section">
+                        <div class="tip-title">💡 Užitečné tipy z 3D tiskových fór</div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🔬</span>
+                            <span><strong>Měř na více místech:</strong> Změř stěnu na 5+ místech a spočítej průměr. Jedno měření může být nespolehlivé.</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🧵</span>
+                            <span><strong>Každý filament je jiný:</strong> Kalibruj flow pro každý materiál a výrobce zvlášť. PETG vyžaduje jiný flow než PLA.</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">📏</span>
+                            <span><strong>Používej kvalitní šupleru:</strong> Přesnost měření ovlivňuje výsledek. Doporučujeme digitální šupleru s přesností 0.01 mm.</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">🔄</span>
+                            <span><strong>Otestuj znovu:</strong> Po změně flow vytiskni novou kostku a ověř výsledek. Někdy je potřeba druhá iterace.</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== SLICER TABS ===== -->
+                    <div class="slicer-tabs">
+                        <div class="tab-header">
+                            <button class="tab-btn" :class="{ active: activeTab === 'bambu' }" @click="activeTab='bambu'">🟢 Bambu</button>
+                            <button class="tab-btn" :class="{ active: activeTab === 'prusa' }" @click="activeTab='prusa'">🔴 Prusa</button>
+                            <button class="tab-btn" :class="{ active: activeTab === 'orca' }" @click="activeTab='orca'">🐋 Orca</button>
+                            <button class="tab-btn" :class="{ active: activeTab === 'cura' }" @click="activeTab='cura'">🟣 Cura</button>
+                        </div>
+                        <div class="tab-content" v-html="currentTabContent"></div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -125,41 +536,4 @@
             </div>
         </div>
     </footer>
-
-    <script>
-        function calculateFlow() {
-            const desired = parseFloat(document.getElementById('desiredWidth').value);
-            const measured = parseFloat(document.getElementById('measuredWidth').value);
-            const current = parseFloat(document.getElementById('currentFlow').value);
-
-            if (!desired || !measured || !current) {
-                alert('Prosím vyplň všechny hodnoty.');
-                return;
-            }
-
-            const newFlow = (desired * current) / measured;
-            const multiplier = newFlow / 100;
-
-            document.getElementById('newFlowValue').textContent = newFlow.toFixed(1);
-            document.getElementById('multiplierInfo').textContent = `Násobič: ${multiplier.toFixed(3)} (pro Bambu/Orca)`;
-
-            // Status
-            const diff = measured / desired;
-            const badge = document.getElementById('statusBadge');
-            if (diff > 1.05) {
-                badge.className = 'status-badge high';
-                badge.textContent = '⚠️ Přeextruze – sniž Flow';
-            } else if (diff < 0.95) {
-                badge.className = 'status-badge low';
-                badge.textContent = '⚠️ Podextruze – zvyš Flow';
-            } else {
-                badge.className = 'status-badge perfect';
-                badge.textContent = '✅ Perfektní!';
-            }
-
-            document.getElementById('flowResult').style.display = 'block';
-        }
-    </script>
-
-</body>
-</html>
+    
