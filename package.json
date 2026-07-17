@@ -1,0 +1,12 @@
+{
+  "name": "3d-tisk-web",
+  "version": "1.0.0",
+  "description": "Ultimátní tiskový portál",
+  "scripts": {
+    "docs:build": "vitepress build docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.3.0",
+    "vue": "^3.4.0"
+  }
+}
