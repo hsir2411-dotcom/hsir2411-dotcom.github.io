@@ -536,4 +536,199 @@
             </div>
         </div>
     </footer>
-    
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue
+
+        createApp({
+            setup() {
+                // ===== STATE =====
+                const desiredWidth = ref(0.45)
+                const measuredWidth = ref(0.45)
+                const currentFlow = ref(100)
+                const activeTab = ref('bambu')
+
+                // ===== VÝPOČTY =====
+                const calculatedFlowRatio = computed(() => {
+                    if (!measuredWidth.value || measuredWidth.value <= 0) return '0.000'
+                    const currentRatio = currentFlow.value / 100
+                    const newRatio = (desiredWidth.value * currentRatio) / measuredWidth.value
+                    return newRatio.toFixed(3)
+                })
+
+                const calculatedFlowPercent = computed(() => {
+                    return (parseFloat(calculatedFlowRatio.value) * 100).toFixed(1)
+                })
+
+                const flowRatioDifference = computed(() => {
+                    if (!measuredWidth.value || !desiredWidth.value) return 1
+                    return measuredWidth.value / desiredWidth.value
+                })
+
+                // ===== STAV =====
+                const statusData = computed(() => {
+                    const diff = flowRatioDifference.value
+                    if (diff > 1.05) {
+                        return {
+                            text: '⚠️ Přeextruze',
+                            detail: 'Stěna je o ' + ((diff - 1) * 100).toFixed(1) + '% tlustší. Sniž Flow.',
+                            color: '#ffaa00'
+                        }
+                    } else if (diff < 0.95) {
+                        return {
+                            text: '⚠️ Podextruze',
+                            detail: 'Stěna je o ' + ((1 - diff) * 100).toFixed(1) + '% tenčí. Zvyš Flow.',
+                            color: '#3498db'
+                        }
+                    } else {
+                        return {
+                            text: '✅ Perfektní!',
+                            detail: 'Šířka stěny odpovídá nastavení. Flow je ideální.',
+                            color: '#2ecc71'
+                        }
+                    }
+                })
+
+                const statusIcon = computed(() => {
+                    const diff = flowRatioDifference.value
+                    if (diff > 1.05) return '⚠️'
+                    if (diff < 0.95) return '📉'
+                    return '✅'
+                })
+
+                const statusDetail = computed(() => statusData.value.detail)
+                const statusColor = computed(() => statusData.value.color)
+                const wallColor = computed(() => statusData.value.color)
+
+                const wallThicknessPx = computed(() => {
+                    const base = 55
+                    return Math.min(110, Math.max(20, base * flowRatioDifference.value))
+                })
+
+                const nozzleY = computed(() => {
+                    const scale = flowRatioDifference.value
+                    return Math.max(35, 75 - (scale - 1) * 18)
+                })
+
+                const wallAnimation = computed(() => ({
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                }))
+
+                const accuracyStatus = computed(() => {
+                    const diff = flowRatioDifference.value
+                    if (diff > 1.05 || diff < 0.95) return '⚠️ Nutná úprava'
+                    if (diff > 1.02 || diff < 0.98) return '🟡 Dobré'
+                    return '🟢 Excelentní'
+                })
+
+                const adjustmentText = computed(() => {
+                    const newFlow = parseFloat(calculatedFlowPercent.value)
+                    const oldFlow = currentFlow.value
+                    const change = newFlow - oldFlow
+                    if (Math.abs(change) < 0.5) return 'Beze změny'
+                    if (change > 0) return `Navýšit o ${change.toFixed(1)}%`
+                    return `Snížit o ${Math.abs(change).toFixed(1)}%`
+                })
+
+                const adjustmentClass = computed(() => {
+                    const diff = flowRatioDifference.value
+                    if (diff > 1.05) return 'up'
+                    if (diff < 0.95) return 'down'
+                    return 'ok'
+                })
+
+                // ===== LAYER PATH =====
+                const layerPath = (y, scale = 1) => {
+                    const t = wallThicknessPx.value * scale
+                    const left = 250 - t/2
+                    const right = 250 + t/2
+                    const height = 26
+                    const diff = flowRatioDifference.value
+
+                    if (diff > 1.08) {
+                        return `M${left},${y} C${left - 8},${y + height/2} ${left - 8},${y + height/2} ${left},${y + height} L${right},${y + height} C${right + 8},${y + height/2} ${right + 8},${y + height/2} ${right},${y} Z`
+                    }
+                    if (diff < 0.92) {
+                        return `M${left},${y} C${left + 5},${y + height/2} ${left + 5},${y + height/2} ${left},${y + height} L${right},${y + height} C${right - 5},${y + height/2} ${right - 5},${y + height/2} ${right},${y} Z`
+                    }
+                    return `M${left},${y} Q${left - 2},${y + height/2} ${left},${y + height} L${right},${y + height} Q${right + 2},${y + height/2} ${right},${y} Z`
+                }
+
+                // ===== METODY =====
+                const resetValues = () => {
+                    desiredWidth.value = 0.45
+                    measuredWidth.value = 0.45
+                    currentFlow.value = 100
+                }
+
+                const copyResult = () => {
+                    const text = `Flow Rate: ${calculatedFlowPercent.value}% | Extrusion Multiplier: ${calculatedFlowRatio.value}`
+                    navigator.clipboard.writeText(text)
+                }
+
+                // ===== SLICER TABS =====
+                const currentTabContent = computed(() => {
+                    const valRatio = calculatedFlowRatio.value
+                    const valPercent = calculatedFlowPercent.value
+
+                    const guides = {
+                        bambu: `
+                            <strong>Bambu Studio</strong><br>
+                            1. Otevři <strong>Filament Settings</strong><br>
+                            2. Najdi sekci <strong>"Extrusion multiplier"</strong><br>
+                            3. Zadej: <span class="highlight">${valRatio}</span> (desetinný násobič)
+                        `,
+                        prusa: `
+                            <strong>PrusaSlicer</strong><br>
+                            1. Přejdi do <strong>Printer Settings → Extruder 1</strong><br>
+                            2. Najdi <strong>"Extrusion multiplier"</strong><br>
+                            3. Zadej: <span class="highlight">${valPercent} %</span>
+                        `,
+                        orca: `
+                            <strong>OrcaSlicer</strong><br>
+                            1. Otevři nastavení filamentu<br>
+                            2. Přejdi na záložku <strong>"Overrides"</strong><br>
+                            3. Najdi <strong>"Flow ratio"</strong><br>
+                            4. Zadej: <span class="highlight">${valRatio}</span>
+                        `,
+                        cura: `
+                            <strong>Cura</strong><br>
+                            1. Aktivuj <strong>expertní nastavení</strong><br>
+                            2. Preferences → Settings → Show all<br>
+                            3. V materiálu najdi <strong>"Flow"</strong><br>
+                            4. Zadej: <span class="highlight">${valPercent} %</span>
+                        `
+                    }
+                    return guides[activeTab.value] || guides.bambu
+                })
+
+                return {
+                    desiredWidth,
+                    measuredWidth,
+                    currentFlow,
+                    activeTab,
+                    calculatedFlowRatio,
+                    calculatedFlowPercent,
+                    flowRatioDifference,
+                    statusData,
+                    statusIcon,
+                    statusDetail,
+                    statusColor,
+                    wallColor,
+                    wallThicknessPx,
+                    nozzleY,
+                    wallAnimation,
+                    accuracyStatus,
+                    adjustmentText,
+                    adjustmentClass,
+                    layerPath,
+                    resetValues,
+                    copyResult,
+                    currentTabContent
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>
