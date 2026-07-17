@@ -431,3 +431,130 @@
             </div>
         </div>
   </footer>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const { createApp, ref, computed } = Vue
+
+        createApp({
+            setup() {
+                const zOffset = ref(0.0)
+
+                const formattedOffset = computed(() => {
+                    return zOffset.value > 0 ? `+${zOffset.value.toFixed(2)}` : zOffset.value.toFixed(2)
+                })
+
+                const nozzleYOffset = computed(() => {
+                    const heightAboveBed = Math.max(0, (zOffset.value * 30) + 8)
+                    const targetTipY = 210 - heightAboveBed
+                    return targetTipY - 120
+                })
+
+                const nozzleStyle = computed(() => ({
+                    transform: `translateY(${nozzleYOffset.value}px)`,
+                    transition: 'transform 0.1s cubic-bezier(0.16, 1, 0.3, 1)'
+                }))
+
+                const filamentPath = computed(() => {
+                    const z = zOffset.value
+                    if (z >= 0.8) {
+                        return "M200,210 C200,170 300,170 300,210 Z"
+                    } else if (z >= 0.2) {
+                        return "M180,210 C180,185 320,185 320,210 Z"
+                    } else if (z >= -0.2) {
+                        return `M160,210 L160,202 C160,202 165,200 175,200 L325,200 C335,200 340,202 340,202 L340,210 Z`
+                    } else if (z >= -0.7) {
+                        return "M145,210 L145,204 C147,200 155,197 165,199 L210,208 C220,210 280,210 290,208 L335,199 C345,197 353,200 355,204 L355,210 Z"
+                    } else {
+                        return "M140,210 L140,208 C142,206 148,204 155,205 L190,209 L310,209 L345,205 C352,204 358,206 360,208 L360,210 Z"
+                    }
+                })
+
+                const filamentColor = computed(() => {
+                    const z = zOffset.value
+                    if (z >= 0.2) return '#3498db'
+                    if (z >= -0.2) return '#2ecc71'
+                    if (z >= -0.7) return '#e67e22'
+                    return '#e74c3c'
+                })
+
+                const currentStatus = computed(() => {
+                    const z = zOffset.value
+
+                    if (z >= 0.8) {
+                        return {
+                            label: 'Příliš vysoko',
+                            color: '#ff4a4a',
+                            icon: '⭕',
+                            title: 'Špagety – žádná přilnavost',
+                            subtitle: 'Tryska je příliš daleko od podložky',
+                            text: 'Filament padá na podložku jako kulatý provázek. Nemá žádnou přilnavost a tisk se okamžitě odlepí.',
+                            action: 'Sniž Z-offset (jezdec doleva), dokud se plast nezačne jemně rozplácávat.'
+                        }
+                    }
+
+                    if (z >= 0.2) {
+                        return {
+                            label: 'Mírně vysoko',
+                            color: '#ffaa00',
+                            icon: '⚠️',
+                            title: 'Slabá adheze',
+                            subtitle: 'Vlákno není dostatečně zploštělé',
+                            text: 'Filament se na desku pokládá jako oblý váleček. Mezi řádkami vznikají mezery.',
+                            action: 'Sniž Z-offset o 0.05–0.10 mm, aby se plast lépe rozprostřel.'
+                        }
+                    }
+
+                    if (z >= -0.2) {
+                        return {
+                            label: '✅ Perfektní',
+                            color: '#2ecc71',
+                            icon: '🏆',
+                            title: 'Ideální Z-Offset!',
+                            subtitle: 'První vrstva jako od profesionála',
+                            text: 'Plast je přesně zploštělý. Řádky do sebe krásně zapadají, povrch je hladký.',
+                            action: '🎉 Ulož toto nastavení do tiskárny a pusť se do tisku!'
+                        }
+                    }
+
+                    if (z >= -0.7) {
+                        return {
+                            label: 'Příliš nízko',
+                            color: '#e67e22',
+                            icon: '⚠️',
+                            title: 'Drsný povrch – přejetá vrstva',
+                            subtitle: 'Tryska dře do plastu',
+                            text: 'Tryska tlačí příliš silně. Přebytečný filament vytéká po stranách nahoru.',
+                            action: 'Zvedni Z-offset nahoru (jezdec doprava), dokud povrch nezmizí.'
+                        }
+                    }
+
+                    return {
+                        label: '⚠️ KRITICKÉ!',
+                        color: '#e74c3c',
+                        icon: '🛑',
+                        title: 'Tryska naráží do podložky!',
+                        subtitle: 'Hrozí poškození plátu a trysky',
+                        text: 'Tryska je přímo na podložce. Plast nemá kudy vytékat, hrozí ucpání.',
+                        action: '🚨 OKAMŽITĚ zvedni Z-offset! Tisk s tímto nastavením nespouštěj!'
+                    }
+                })
+
+                const setPreset = (value) => {
+                    zOffset.value = value
+                }
+
+                return {
+                    zOffset,
+                    formattedOffset,
+                    nozzleStyle,
+                    filamentPath,
+                    filamentColor,
+                    currentStatus,
+                    setPreset
+                }
+            }
+        }).mount('#app')
+    </script>
+
+</body>
+</html>
