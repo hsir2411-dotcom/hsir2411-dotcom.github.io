@@ -1,343 +1,127 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Printni.To – 3D tiskový portál</title>
-    <style>
-        /* ========== MODERNÍ STYL ========== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #0a0a0c;
-            color: #e8e8e8;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* ----- NAVIGACE ----- */
-        nav {
-            background: rgba(10, 10, 12, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 16px 40px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .nav-logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #fff;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-logo span {
-            color: #3eaf7c;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .nav-links a {
-            color: #a0a0a0;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-
-        .nav-links a:hover {
-            color: #fff;
-            background: rgba(62, 175, 124, 0.1);
-        }
-
-        .nav-links a.active {
-            color: #3eaf7c;
-            background: rgba(62, 175, 124, 0.12);
-        }
-
-        /* ----- HERO ----- */
-        .hero {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 60px 24px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -30%;
-            right: -20%;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(62, 175, 124, 0.06) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .hero h1 {
-            font-size: 4rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #ffffff 0%, #3eaf7c 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 12px;
-            position: relative;
-        }
-
-        .hero .subtitle {
-            font-size: 1.4rem;
-            color: #a0a0a0;
-            font-weight: 400;
-            margin-bottom: 6px;
-        }
-
-        .hero .desc {
-            font-size: 1.1rem;
-            color: #666;
-            max-width: 600px;
-            line-height: 1.6;
-            margin-bottom: 32px;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            justify-content: center;
-            position: relative;
-        }
-
-        .btn {
-            padding: 14px 32px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 1rem;
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: none;
-            cursor: pointer;
-            display: inline-block;
-        }
-
-        .btn-primary {
-            background: #3eaf7c;
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(62, 175, 124, 0.35);
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: #e8e8e8;
-            border: 2px solid #2a2a2e;
-        }
-
-        .btn-secondary:hover {
-            border-color: #3eaf7c;
-            transform: translateY(-2px);
-        }
-
-        /* ----- FEATURES ----- */
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            width: 100%;
-            padding: 0 24px;
-            margin-top: 20px;
-        }
-
-        .feature-card {
-            background: #141416;
-            border: 1px solid #2a2a2e;
-            border-radius: 16px;
-            padding: 28px 24px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-align: left;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            border-color: #3eaf7c;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        .feature-icon {
-            font-size: 2rem;
-            margin-bottom: 12px;
-        }
-
-        .feature-card h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #fff;
-            margin-bottom: 6px;
-        }
-
-        .feature-card p {
-            color: #888;
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        /* ----- FOOTER ----- */
-        footer {
-            border-top: 1px solid #1a1a1e;
-            padding: 24px 40px;
-            text-align: center;
-            color: #666;
-            font-size: 0.85rem;
-            margin-top: 40px;
-        }
-
-        footer span {
-            color: #3eaf7c;
-        }
-
-        /* ----- RESPONSIVE ----- */
-        @media (max-width: 768px) {
-            nav {
-                padding: 12px 20px;
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .nav-links {
-                justify-content: center;
-            }
-
-            .hero h1 {
-                font-size: 2.4rem;
-            }
-
-            .hero .subtitle {
-                font-size: 1.1rem;
-            }
-
-            .hero-buttons {
-                flex-direction: column;
-                align-items: center;
-                width: 100%;
-                max-width: 300px;
-            }
-
-            .btn {
-                width: 100%;
-                text-align: center;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .hero h1 {
-                font-size: 1.8rem;
-            }
-
-            .hero .desc {
-                font-size: 0.95rem;
-            }
-
-            .nav-links a {
-                font-size: 0.8rem;
-                padding: 6px 12px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <!-- ====== NAVIGACE ====== -->
-    <nav>
-        <a href="/" class="nav-logo">
-            🖨️ Printni.<span>To</span>
-        </a>
-        <div class="nav-links">
-            <a href="/" class="active">Domů</a>
-            <a href="/srovnavac">Srovnávač</a>
-            <a href="/kalkulacka">Kalkulačky</a>
-            <a href="/flow-kalibrator">Flow Kalibrátor</a>
+    <!-- ===== HLAVIČKA / NAVIGACE ===== -->
+    <header>
+        <div class="container">
+            <div class="logo">🖨️ Printni.<span>To</span></div>
+            <nav>
+                <a href="index.html" class="active">Domů</a>
+                <a href="srovnavac.html">Srovnávač</a>
+                <a href="nastroje.html">Nástroje</a>
+                <a href="clanky.html">Články</a>
+                <a href="materialy.html">Materiály</a>
+            </nav>
         </div>
-    </nav>
+    </header>
 
-    <!-- ====== HERO ====== -->
+    <!-- ===== HERO ===== -->
     <section class="hero">
-        <h1>🖨️ Printni.To</h1>
-        <p class="subtitle">Ultimátní tiskový portál a průvodce</p>
-        <p class="desc">
-            Komunitní srovnávače, kalkulačky a interaktivní 3D nástroje pro 3D tisk.
-        </p>
-
-        <div class="hero-buttons">
-            <a href="/srovnavac" class="btn btn-primary">🔍 Srovnávač tiskáren</a>
-            <a href="/kalkulacka" class="btn btn-secondary">🧮 Kalkulačka tisku</a>
-        </div>
-
-        <!-- ====== FEATURES ====== -->
-        <div class="features">
-            <div class="feature-card">
-                <div class="feature-icon">🖨️</div>
-                <h3>Srovnávač tiskáren</h3>
-                <p>Porovnej parametry od Bambu, Prusa, Creality a dalších</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🎛️</div>
-                <h3>Flow Kalibrátor</h3>
-                <p>Vylad' průtok filamentu na setiny milimetru</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🧮</div>
-                <h3>Kalkulačka tisku</h3>
-                <p>Spočítej cenu, čas a materiál pro tvůj tisk</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📐</div>
-                <h3>3D Prohlížeč</h3>
-                <p>Prohlížej STL modely přímo v prohlížeči</p>
+        <div class="container">
+            <h1>🖨️ Printni.<span>To</span></h1>
+            <p class="subtitle">Ultimátní tiskový portál a průvodce</p>
+            <p class="desc">Srovnávače, kalkulačky, návody a interaktivní nástroje pro 3D tisk.</p>
+            <div class="buttons">
+                <a href="srovnavac.html" class="btn primary">🔍 Srovnávač tiskáren</a>
+                <a href="nastroje.html" class="btn secondary">🧰 Všechny nástroje</a>
             </div>
         </div>
     </section>
 
-    <!-- ====== FOOTER ====== -->
+    <!-- ===== SEKCE: NÁSTROJE ===== -->
+    <section class="section">
+        <div class="container">
+            <h2>🛠️ Nástroje pro 3D tisk</h2>
+            <p class="section-desc">Interaktivní nástroje, které ti usnadní práci s 3D tiskem.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🖨️</div>
+                    <h3>Srovnávač tiskáren</h3>
+                    <p>Porovnej parametry tiskáren od všech výrobců.</p>
+                    <a href="srovnavac.html" class="card-link">Otevřít →</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎛️</div>
+                    <h3>Flow Kalibrátor</h3>
+                    <p>Vylad' průtok filamentu na setiny milimetru.</p>
+                    <a href="flow-kalibrator.html" class="card-link">Otevřít →</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🧮</div>
+                    <h3>Kalkulačka tisku</h3>
+                    <p>Spočítej cenu, čas a materiál pro tvůj tisk.</p>
+                    <a href="kalkulacka.html" class="card-link">Otevřít →</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📐</div>
+                    <h3>3D Prohlížeč STL</h3>
+                    <p>Prohlížej STL modely přímo v prohlížeči.</p>
+                    <a href="prohlizec.html" class="card-link">Otevřít →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEKCE: ČLÁNKY ===== -->
+    <section class="section alt">
+        <div class="container">
+            <h2>📚 Nejnovější články</h2>
+            <p class="section-desc">Tipy, triky a návody ze světa 3D tisku.</p>
+            <div class="article-grid">
+                <article class="article-card">
+                    <div class="article-image" style="background:#2a2a2e;">
+                        <span style="font-size:3rem;">🎯</span>
+                    </div>
+                    <div class="article-content">
+                        <span class="article-tag">Návod</span>
+                        <h3>Jak správně kalibrovat flow</h3>
+                        <p>Podrobný návod krok za krokem pro dokonalé výtisky.</p>
+                        <a href="clanek-flow.html" class="card-link">Číst dále →</a>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <div class="article-image" style="background:#2a2a2e;">
+                        <span style="font-size:3rem;">🧵</span>
+                    </div>
+                    <div class="article-content">
+                        <span class="article-tag">Materiály</span>
+                        <h3>Průvodce materiály pro 3D tisk</h3>
+                        <p>PLA, PETG, ABS, ASA – vlastnosti a použití.</p>
+                        <a href="clanek-materialy.html" class="card-link">Číst dále →</a>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <div class="article-image" style="background:#2a2a2e;">
+                        <span style="font-size:3rem;">🔧</span>
+                    </div>
+                    <div class="article-content">
+                        <span class="article-tag">Tip</span>
+                        <h3>10 tipů pro lepší první vrstvu</h3>
+                        <p>Zbav se problémů s přilnavostí jednou provždy.</p>
+                        <a href="clanek-prvni-vrstva.html" class="card-link">Číst dále →</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PATIČKA ===== -->
     <footer>
-        Vytvořeno s <span>❤️</span> pro 3D tisk &nbsp;·&nbsp; © 2026 Printni.To
+        <div class="container">
+            <p>Vytvořeno s ❤️ pro 3D tisk • © 2026 Printni.To</p>
+            <div class="footer-links">
+                <a href="#">O projektu</a>
+                <a href="#">Kontakt</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
     </footer>
 
 </body>
