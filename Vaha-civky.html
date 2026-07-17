@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kalkulačka zbytku filamentu – Printni.To</title>
+    <title>Váha cívky – Printni.To</title>
     <link rel="stylesheet" href="style.css" />
     <style>
         /* =============================================
@@ -120,11 +120,6 @@
             outline: none;
             border-color: #3eaf7c;
             box-shadow: 0 0 0 3px rgba(62, 175, 124, 0.15);
-        }
-        .input-group .unit {
-            color: #666;
-            font-size: 0.8rem;
-            margin-left: 4px;
         }
 
         /* ===== VIZUALIZACE ===== */
@@ -255,6 +250,25 @@
         }
         .tips-section .tip-item .icon { font-size: 1rem; flex-shrink: 0; }
 
+        /* ===== RESET BUTTON ===== */
+        .reset-btn {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a1e;
+            border: 1px solid #2a2a2e;
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .reset-btn:hover {
+            border-color: #3eaf7c;
+            color: #fff;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 900px) {
             .spool-grid { grid-template-columns: 1fr; }
@@ -325,9 +339,7 @@
                                 <div class="hint">Pro výpočet přibližné délky</div>
                             </div>
 
-                            <div style="display:flex;gap:10px;margin-top:16px;">
-                                <button @click="resetAll" style="flex:1;padding:10px;background:#1a1a1e;border:1px solid #2a2a2e;border-radius:8px;color:#888;cursor:pointer;font-family:inherit;">↺ Reset</button>
-                            </div>
+                            <button class="reset-btn" @click="resetAll">↺ Reset</button>
                         </div>
 
                         <!-- ===== VIZUALIZACE ===== -->
@@ -399,19 +411,19 @@
                         <div class="est-title">💡 Na co ti to vystačí?</div>
                         <div class="est-item" :class="remainingNetWeight >= 15 ? 'ok' : 'nok'">
                             <span class="est-name">🚢 Benchy (15 g)</span>
-                            <span class="est-status">{{ remainingNetWeight >= 15 ? `✅ ${Math.floor(remainingNetWeight/15)}×` : '❌ Ne' }}</span>
+                            <span class="est-status">{{ remainingNetWeight >= 15 ? '✅ ' + Math.floor(remainingNetWeight/15) + '×' : '❌ Ne' }}</span>
                         </div>
                         <div class="est-item" :class="remainingNetWeight >= 50 ? 'ok' : 'nok'">
                             <span class="est-name">📱 Stojánek na mobil (50 g)</span>
-                            <span class="est-status">{{ remainingNetWeight >= 50 ? `✅ ${Math.floor(remainingNetWeight/50)}×` : '❌ Ne' }}</span>
+                            <span class="est-status">{{ remainingNetWeight >= 50 ? '✅ ' + Math.floor(remainingNetWeight/50) + '×' : '❌ Ne' }}</span>
                         </div>
                         <div class="est-item" :class="remainingNetWeight >= 120 ? 'ok' : 'nok'">
                             <span class="est-name">🏺 Váza (120 g)</span>
-                            <span class="est-status">{{ remainingNetWeight >= 120 ? `✅ ${Math.floor(remainingNetWeight/120)}×` : '❌ Ne' }}</span>
+                            <span class="est-status">{{ remainingNetWeight >= 120 ? '✅ ' + Math.floor(remainingNetWeight/120) + '×' : '❌ Ne' }}</span>
                         </div>
                         <div class="est-item" :class="remainingNetWeight >= 200 ? 'ok' : 'nok'">
                             <span class="est-name">🦾 Držák na hlavu (200 g)</span>
-                            <span class="est-status">{{ remainingNetWeight >= 200 ? `✅ ${Math.floor(remainingNetWeight/200)}×` : '❌ Ne' }}</span>
+                            <span class="est-status">{{ remainingNetWeight >= 200 ? '✅ ' + Math.floor(remainingNetWeight/200) + '×' : '❌ Ne' }}</span>
                         </div>
                     </div>
 
@@ -450,8 +462,8 @@
                 <a href="#">GitHub</a>
             </div>
         </div>
-  </footer>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    </footer>
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script>
         const { createApp, ref, computed } = Vue
 
@@ -524,7 +536,6 @@
                 })
 
                 const remainingPercent = computed(() => {
-                    // Z 1 kg (1000 g)
                     return Math.min(100, Math.round((remainingNetWeight.value / 1000) * 100))
                 })
 
